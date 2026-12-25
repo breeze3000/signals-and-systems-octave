@@ -1,0 +1,26 @@
+# Gitpod 一键在线环境：信号系统 × FH8626 Octave 实验（Binder 备用入口）
+#
+# 入口：https://gitpod.io/#https://github.com/breeze3000/signals-and-systems-octave
+#
+# 说明：Gitpod 工作区无 X 显示服务，出图必须套 xvfb-run，
+#       依赖与 CI / Codespaces / apt.txt 保持一致。
+
+tasks:
+  - name: octave-setup
+    init: |
+      sudo apt-get update
+      sudo apt-get install -y octave xvfb fontconfig fonts-freefont-otf fonts-freefont-ttf fonts-noto-cjk
+      fc-cache -f
+      octave --version | head -n 1
+    command: |
+      echo "Octave 环境已就绪（无 X 显示，出图必须套 xvfb-run）："
+      echo "  单个实验   xvfb-run -a octave --no-gui --quiet exp06_diff_motion.m"
+      echo "  全部实验   xvfb-run -a octave --no-gui --quiet --eval \"run_all.m\""
+      echo "  交互调试   xvfb-run -a octave --no-gui --persist"
+      echo "运行后效果图写入 out/，可在左侧文件树直接预览。"
+
+github:
+  prebuilds:
+    master: true
+    branches: true
+    pullRequests: true

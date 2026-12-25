@@ -49,6 +49,7 @@ xvfb-run -a octave --no-gui --quiet --eval "run('run_all.m')"
 | GitHub Actions（单实验） | 只跑某一个实验，看日志与效果图 | 仓库页 Actions → `Run Octave Experiments` → **Run workflow** → `experiment` 下拉选 `exp01`…`exp10` 或 `all` | 无 |
 | GitHub Codespaces | 想改参数、逐行调试、交互式运行 | 仓库页 **Code** → **Codespaces** → **Create codespace on main** | 无，容器已自动装好 Octave 与字体 |
 | Binder | 零配置，直接开浏览器终端 | `https://mybinder.org/v2/gh/breeze3000/signals-and-systems-octave/main` | 无，仓库已公开 |
+| **Gitpod** | 预构建无头环境，浏览器内 VS Code | `https://gitpod.io/#https://github.com/breeze3000/signals-and-systems-octave` | 仓库已含 `.gitpod.yml` |
 
 ### 1. GitHub Actions 单实验运行
 
@@ -161,3 +162,21 @@ signals-and-systems-octave/
 ├── figures/                       # 10 张实跑效果图（Windows 平台）
 └── out/                           # 运行时自动生成的绘图输出（已 .gitignore）
 ```
+
+### 4. Gitpod（Binder 的备用入口）
+
+仓库根目录已含 `.gitpod.yml`，首次打开会自动安装 `octave`、`xvfb`、`fontconfig` 与 FreeFont / Noto CJK 字体，并执行 `fc-cache -f`。
+
+1. 浏览器打开 `https://gitpod.io/#https://github.com/breeze3000/signals-and-systems-octave`，用 GitHub 账号授权登录；
+2. 等待 init 任务完成（终端出现 `octave --version` 的版本号即为就绪）；
+3. 在终端运行：
+
+```bash
+xvfb-run -a octave --no-gui --quiet exp06_diff_motion.m          # 单个实验
+xvfb-run -a octave --no-gui --quiet --eval "run_all.m"           # 全部实验
+xvfb-run -a octave --no-gui --persist                            # 交互调试
+```
+
+生成的 PNG 写入 `out/`，左侧文件树可直接预览；工作区关闭后配置保留，下次打开复用预构建。
+
+> Gitpod 工作区没有 X 显示服务，**必须**套 `xvfb-run`，否则出图报 `invalid bounding box` 或无法打开图窗。
