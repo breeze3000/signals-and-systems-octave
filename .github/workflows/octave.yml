@@ -1,0 +1,63 @@
+name: Run Octave Experiments
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run-all:
+    name: 运行全部 Octave 实验
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 GNU Octave
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends octave xvfb
+          octave --version
+
+      - name: 检查绘图后端
+        run: |
+          xvfb-run -a octave --no-gui --quiet --eval "disp(available_graphics_toolkits()); disp(graphics_toolkit());"
+
+      - name: 运行 run_all.m
+        run: |
+          mkdir -p out
+          set -o pipefail
+          xvfb-run -a octave --no-gui --quiet --eval "run('run_all.m')" 2>&1 | tee octave_run.log
+
+      - name: 校验出图数量
+        run: |
+          count=$(ls -1 out/*.png 2>/dev/null | wc -l)
+          echo "生成 PNG 数量: $count"
+          ls -lh out/ || true
+          if [ "$count" -lt 10 ]; then
+            echo "::error::出图数量不足，期望 10 张，实际 $count 张"
+            exit 1
+          fi
+
+      - name: 上传效果图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: octave-figures
+          path: out/*.png
+          if-no-files-found: warn
+
+      - name: 上传运行日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: octave-log
+          path: octave_run.log
+          if-no-files-found: warn
