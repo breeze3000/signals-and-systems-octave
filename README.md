@@ -42,14 +42,14 @@ xvfb-run -a octave --no-gui --quiet --eval "run('run_all.m')"
 
 ## 二、在线运行（浏览器内即可完成，无需本地装环境）
 
-三种方式，按需要运行的粒度选：
+四种方式，按需要运行的粒度选：
 
 | 方式 | 适用场景 | 入口 | 前置条件 |
 |---|---|---|---|
 | GitHub Actions（单实验） | 只跑某一个实验，看日志与效果图 | 仓库页 Actions → `Run Octave Experiments` → **Run workflow** → `experiment` 下拉选 `exp01`…`exp10` 或 `all` | 无 |
 | GitHub Codespaces | 想改参数、逐行调试、交互式运行 | 仓库页 **Code** → **Codespaces** → **Create codespace on main** | 无，容器已自动装好 Octave 与字体 |
 | Binder | 零配置，直接开浏览器终端 | `https://mybinder.org/v2/gh/breeze3000/signals-and-systems-octave/main` | 无，仓库已公开 |
-| **Gitpod** | 预构建无头环境，浏览器内 VS Code | `https://gitpod.io/#https://github.com/breeze3000/signals-and-systems-octave` | 仓库已含 `.gitpod.yml` |
+| **Google Colab** | 独立于 GitHub 的第二备份入口，跑完直接看/下载全部效果图 | `https://colab.research.google.com/github/breeze3000/signals-and-systems-octave/blob/main/octave_colab.ipynb` | Google 账号；国内需代理 |
 
 ### 1. GitHub Actions 单实验运行
 
@@ -156,6 +156,7 @@ signals-and-systems-octave/
 ├── .github/workflows/octave.yml   # CI：可选单实验 / 全量运行（Ubuntu + Octave + xvfb）
 ├── .devcontainer/devcontainer.json # Codespaces 配置：自动装 Octave、xvfb、中文字体
 ├── apt.txt                        # 在线环境依赖清单（Codespaces / Binder 共用）
+├── octave_colab.ipynb             # Google Colab 第二备份入口（装 Octave → 跑 10 实验 → 下载图）
 ├── run_all.m                      # 串行运行 10 个实验脚本
 ├── exp01_bandwidth.m … exp10_noise_model.m   # 第 1–10 章实验主脚本
 ├── p01_*.m … p10_*.m              # 24 个独立算子函数（按实验编号加前缀）
@@ -163,20 +164,14 @@ signals-and-systems-octave/
 └── out/                           # 运行时自动生成的绘图输出（已 .gitignore）
 ```
 
-### 4. Gitpod（Binder 的备用入口）
+### 4. Google Colab 第二备份入口（独立于 GitHub 基础设施）
 
-仓库根目录已含 `.gitpod.yml`，首次打开会自动安装 `octave`、`xvfb`、`fontconfig` 与 FreeFont / Noto CJK 字体，并执行 `fc-cache -f`。
+Binder 的前端静态资源在部分网络下加载极慢（实测单块 JS 需 180–250 s，页面长时间白屏），因此补一条不依赖 GitHub 运行基础设施、也不依赖本地环境的通道：Google Colab 用境外云端算力安装 Octave 并直接跑通全部实验。
 
-1. 浏览器打开 `https://gitpod.io/#https://github.com/breeze3000/signals-and-systems-octave`，用 GitHub 账号授权登录；
-2. 等待 init 任务完成（终端出现 `octave --version` 的版本号即为就绪）；
-3. 在终端运行：
+1. 浏览器打开 `https://colab.research.google.com/github/breeze3000/signals-and-systems-octave/blob/main/octave_colab.ipynb`，用 Google 账号登录；
+2. 菜单 **代码执行程序 → 全部运行**（或按顺序逐个运行单元格）；
+3. 依次完成：安装 `octave / xvfb / 字体` → 克隆仓库 → `xvfb-run` 跑 `run_all.m` → 展示 `out/` 全部 PNG → 打包下载 `octave-figures.zip`。
 
-```bash
-xvfb-run -a octave --no-gui --quiet exp06_diff_motion.m          # 单个实验
-xvfb-run -a octave --no-gui --quiet --eval "run_all.m"           # 全部实验
-xvfb-run -a octave --no-gui --persist                            # 交互调试
-```
+仓库根目录的 `octave_colab.ipynb` 即该 Notebook 源文件，改动后推回 `main` 即同步生效。依赖与 CI、Codespaces、`apt.txt` 完全一致。
 
-生成的 PNG 写入 `out/`，左侧文件树可直接预览；工作区关闭后配置保留，下次打开复用预构建。
-
-> Gitpod 工作区没有 X 显示服务，**必须**套 `xvfb-run`，否则出图报 `invalid bounding box` 或无法打开图窗。
+> 说明：Colab 容器同样没有 X 显示服务，**必须**套 `xvfb-run`；单个实验可自行加单元格执行 `xvfb-run -a octave --no-gui --quiet exp06_diff_motion.m`。
