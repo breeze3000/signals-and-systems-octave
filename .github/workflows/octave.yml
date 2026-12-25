@@ -20,11 +20,14 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 安装 GNU Octave
+      - name: 安装 GNU Octave 与字体
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends octave xvfb
+          sudo apt-get install -y --no-install-recommends \
+            octave xvfb fontconfig fonts-freefont-otf fonts-freefont-ttf fonts-noto-cjk
           octave --version
+          fc-cache -f
+          echo "字体数量: $(fc-list | wc -l)"
 
       - name: 检查绘图后端
         run: |
