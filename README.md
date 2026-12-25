@@ -48,7 +48,7 @@ xvfb-run -a octave --no-gui --quiet --eval "run('run_all.m')"
 |---|---|---|---|
 | GitHub Actions（单实验） | 只跑某一个实验，看日志与效果图 | 仓库页 Actions → `Run Octave Experiments` → **Run workflow** → `experiment` 下拉选 `exp01`…`exp10` 或 `all` | 无 |
 | GitHub Codespaces | 想改参数、逐行调试、交互式运行 | 仓库页 **Code** → **Codespaces** → **Create codespace on main** | 无，容器已自动装好 Octave 与字体 |
-| Binder | 零配置，直接开浏览器终端 | `https://mybinder.org/v2/gh/breeze3000/signals-and-systems-octave/main` | **仓库需改为 Public** |
+| Binder | 零配置，直接开浏览器终端 | `https://mybinder.org/v2/gh/breeze3000/signals-and-systems-octave/main` | 无，仓库已公开 |
 
 ### 1. GitHub Actions 单实验运行
 
@@ -78,7 +78,7 @@ xvfb-run -a octave --no-gui --persist
 
 ### 3. Binder
 
-仓库改为 Public 后，浏览器打开：
+浏览器直接打开（仓库已公开，无需登录）：
 
 ```
 https://mybinder.org/v2/gh/breeze3000/signals-and-systems-octave/main
@@ -93,7 +93,7 @@ ls -l out/
 
 首次构建约 3–5 分钟，之后走缓存秒开。
 
-> 私有仓库无法使用 Binder 等免登录在线运行入口；改为 Public 后三种方式全部可用。
+> 仓库已公开，以上三种方式均可直接使用，无需本地环境与账号授权。
 
 ## 三、脚本与章节对应
 
