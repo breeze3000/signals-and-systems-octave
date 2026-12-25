@@ -161,7 +161,3 @@ signals-and-systems-octave/
 ├── figures/                       # 10 张实跑效果图（Windows 平台）
 └── out/                           # 运行时自动生成的绘图输出（已 .gitignore）
 ```
-
----
-
-<sub>AIGC 声明：本仓库文档与代码由 AI 辅助生成，仅供教学实验参考。ContentProducer 001191440300708461136T1XGW3。</sub>
