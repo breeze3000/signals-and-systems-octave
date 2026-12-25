@@ -1,0 +1,12 @@
+# Octave 运行输出
+out/
+octave-workspace
+*.asv
+
+# 日志
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
