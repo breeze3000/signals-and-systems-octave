@@ -6,16 +6,107 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      experiment:
+        description: '选择要运行的实验（all = 全部 10 个；也可只选单个）'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - exp01
+          - exp02
+          - exp03
+          - exp04
+          - exp05
+          - exp06
+          - exp07
+          - exp08
+          - exp09
+          - exp10
 
 permissions:
   contents: read
 
 jobs:
-  run-all:
-    name: 运行全部 Octave 实验
+  setup:
+    name: 解析运行目标
+    runs-on: ubuntu-latest
+    outputs:
+      exps: ${{ steps.gen.outputs.exps }}
+    steps:
+      - name: 生成实验矩阵
+        id: gen
+        run: |
+          sel="${{ github.event.inputs.experiment }}"
+          if [ -z "$sel" ] || [ "$sel" = "all" ]; then
+            echo 'exps=["exp01","exp02","exp03","exp04","exp05","exp06","exp07","exp08","exp09","exp10"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "exps=[\"$sel\"]" >> "$GITHUB_OUTPUT"
+          fi
+          echo "本次运行目标: ${sel:-all}"
+
+  experiment:
+    name: ${{ matrix.exp }}
+    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        exp: ${{ fromJSON(needs.setup.outputs.exps) }}
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
 
+      - name: 安装 GNU Octave 与字体
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            octave xvfb fontconfig fonts-freefont-otf fonts-freefont-ttf fonts-noto-cjk
+          octave --version
+          fc-cache -f
+          echo "字体数量: $(fc-list | wc -l)"
+
+      - name: 运行 ${{ matrix.exp }}
+        run: |
+          mkdir -p out
+          script=$(ls ${{ matrix.exp }}_*.m | head -n 1)
+          echo "运行脚本: $script"
+          set -o pipefail
+          xvfb-run -a octave --no-gui --quiet --eval "run('$script')" 2>&1 | tee octave_${{ matrix.exp }}.log
+
+      - name: 校验出图
+        run: |
+          count=$(ls -1 out/*.png 2>/dev/null | wc -l)
+          echo "生成 PNG 数量: $count"
+          ls -lh out/ || true
+          if [ "$count" -lt 1 ]; then
+            echo "::error::${{ matrix.exp }} 未生成任何 PNG，请查看日志"
+            exit 1
+          fi
+
+      - name: 上传效果图（${{ matrix.exp }}）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: figures-${{ matrix.exp }}
+          path: out/*.png
+          if-no-files-found: warn
+
+      - name: 上传运行日志（${{ matrix.exp }}）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-${{ matrix.exp }}
+          path: octave_${{ matrix.exp }}.log
+          if-no-files-found: warn
+
+  run-all:
+    name: 全部实验串行（run_all.m）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: ${{ !github.event.inputs.experiment || github.event.inputs.experiment == 'all' }}
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
