@@ -1,0 +1,4 @@
+# Binder / repo2docker 环境规格占位文件
+# 说明：repo2docker 只把 requirements.txt / environment.yml / Dockerfile 等视为
+# “显式环境规格”；仅凭 apt.txt 会报 "No environment specification found"。
+# 本仓库只用 Octave，无 Python 依赖；系统依赖见 apt.txt（octave / xvfb / 字体）。
