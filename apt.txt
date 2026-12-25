@@ -1,0 +1,6 @@
+octave
+xvfb
+fontconfig
+fonts-freefont-otf
+fonts-freefont-ttf
+fonts-noto-cjk

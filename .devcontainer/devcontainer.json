@@ -1,0 +1,13 @@
+{
+  "name": "Octave 信号与系统实验",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends octave xvfb fontconfig fonts-freefont-otf fonts-freefont-ttf fonts-noto-cjk && fc-cache -f && octave --version",
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}

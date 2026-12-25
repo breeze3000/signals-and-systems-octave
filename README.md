@@ -40,7 +40,62 @@ cd <源码目录>
 xvfb-run -a octave --no-gui --quiet --eval "run('run_all.m')"
 ```
 
-## 二、脚本与章节对应
+## 二、在线运行（浏览器内即可完成，无需本地装环境）
+
+三种方式，按需要运行的粒度选：
+
+| 方式 | 适用场景 | 入口 | 前置条件 |
+|---|---|---|---|
+| GitHub Actions（单实验） | 只跑某一个实验，看日志与效果图 | 仓库页 Actions → `Run Octave Experiments` → **Run workflow** → `experiment` 下拉选 `exp01`…`exp10` 或 `all` | 无 |
+| GitHub Codespaces | 想改参数、逐行调试、交互式运行 | 仓库页 **Code** → **Codespaces** → **Create codespace on main** | 无，容器已自动装好 Octave 与字体 |
+| Binder | 零配置，直接开浏览器终端 | `https://mybinder.org/v2/gh/breeze3000/signals-and-systems-octave/main` | **仓库需改为 Public** |
+
+### 1. GitHub Actions 单实验运行
+
+Actions 页 → 左侧选 `Run Octave Experiments` → 右上角 **Run workflow**：
+
+- `experiment` 选 `exp06`，只运行 `exp06_diff_motion.m`，产物为 `figures-exp06` 与 `log-exp06`；
+- 选 `all`，10 个实验**各起一个独立作业并行**运行，同时额外串行跑一次 `run_all.m` 做整体回归。
+
+产物（Artifacts）在运行详情页底部下载，其中的 PNG 即该实验效果图。
+
+### 2. GitHub Codespaces 交互运行
+
+打开 Codespace 后终端已位于仓库根目录（容器无显示服务，出图必须套 `xvfb-run`）：
+
+```bash
+# 单个实验
+xvfb-run -a octave --no-gui --quiet exp06_diff_motion.m
+
+# 全部串行
+xvfb-run -a octave --no-gui --quiet run_all.m
+
+# 交互式改参数调试
+xvfb-run -a octave --no-gui --persist
+```
+
+运行后 `out/` 下生成 PNG，可在左侧文件树直接点开预览。`.devcontainer/devcontainer.json` 由 `apt.txt` 在容器创建时自动安装 `octave / xvfb / 字体`，首次启动约 1–2 分钟。
+
+### 3. Binder
+
+仓库改为 Public 后，浏览器打开：
+
+```
+https://mybinder.org/v2/gh/breeze3000/signals-and-systems-octave/main
+```
+
+进入后 **New → Terminal**：
+
+```bash
+xvfb-run -a octave --no-gui --quiet --eval "run('exp01_bandwidth.m')"
+ls -l out/
+```
+
+首次构建约 3–5 分钟，之后走缓存秒开。
+
+> 私有仓库无法使用 Binder 等免登录在线运行入口；改为 Public 后三种方式全部可用。
+
+## 三、脚本与章节对应
 
 | 脚本 | 章节 | 主题 | 关键输出指标 | 效果图 |
 |---|---|---|---|---|
@@ -57,7 +112,7 @@ xvfb-run -a octave --no-gui --quiet --eval "run('run_all.m')"
 
 `figures/` 下的 10 张 PNG 为 Windows 平台实跑产物，可直接用于实验报告；每次本地或 CI 运行都会在 `out/` 重新生成同名图片。
 
-## 三、GitHub Actions 自动运行
+## 四、GitHub Actions 自动运行
 
 仓库内置 `.github/workflows/octave.yml`，在 push / pull request 到 `main` 以及手动触发时自动执行：
 
@@ -74,7 +129,7 @@ xvfb-run -a octave --no-gui --quiet --eval "run('run_all.m')"
 ls out/*.png
 ```
 
-## 四、与硬件侧（路径 B）的衔接
+## 五、与硬件侧（路径 B）的衔接
 
 每个脚本末尾的 `printf` 都给出对应的板端实测项，例如：
 
@@ -85,7 +140,7 @@ ls out/*.png
 - exp09：按 1 秒窗口统计实际码流瞬时码率，与 CBR 闭环曲线对比恢复时间。
 - exp10：遮挡镜头拍 30 帧自建 FPN 标定表（原厂 IQ 参数属 NDA 资料，公开渠道不可得）。
 
-## 五、注意事项
+## 六、注意事项
 
 1. 全部脚本不使用 `padarray`、`imfilter`、`fspecial`、`medfilt2`、`dct2`、`psnr`、`ssim` 等工具箱函数，相关算子均以独立函数文件实现，便于逐行对照算法原理。函数文件按所属实验加前缀命名（如 `p02_bilateral.m`、`p10_gauss_kernel.m`），因为不同实验用到的同名算子签名不同（例如 `gauss_kernel` 在 exp02 是 `(n, sigma)`、在 exp10 是 `(sigma)`），加前缀可避免运行目录内互相遮蔽。**运行脚本时请保持 `out/` 与全部 `pNN_*.m` 文件在同一目录。**
    另注：Octave 中经 `run()` 执行的脚本不会加载脚本文件内定义的局部函数，故所有算子必须留在独立文件中，不能写回脚本末尾。
@@ -93,11 +148,13 @@ ls out/*.png
 3. 随机数种子已在各脚本内固定（`randn('state', …)` / `rand('state', …)`），重复运行结果可复现，便于实验报告截图与数据比对。
 4. exp10 的高亮端（μ 接近 255）因饱和截断会使实测方差略低于理论值，脚本已给出提示，判读时不要归因于模型失效。
 
-## 六、目录结构
+## 七、目录结构
 
 ```
 signals-and-systems-octave/
-├── .github/workflows/octave.yml   # CI：Ubuntu + Octave + xvfb 自动跑全部实验
+├── .github/workflows/octave.yml   # CI：可选单实验 / 全量运行（Ubuntu + Octave + xvfb）
+├── .devcontainer/devcontainer.json # Codespaces 配置：自动装 Octave、xvfb、中文字体
+├── apt.txt                        # 在线环境依赖清单（Codespaces / Binder 共用）
 ├── run_all.m                      # 串行运行 10 个实验脚本
 ├── exp01_bandwidth.m … exp10_noise_model.m   # 第 1–10 章实验主脚本
 ├── p01_*.m … p10_*.m              # 24 个独立算子函数（按实验编号加前缀）
